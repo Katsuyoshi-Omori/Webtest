@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参加申し込み（デモ）</title>
+<style>
+body { font-family: sans-serif; max-width: 560px; margin: 2em auto; padding: 0 1em; line-height: 1.7;}
+label { display: block; margin-top: 1em; font-weight: bold;}
+input, textarea { width: 100%; padding: 0.5em; margin-top: 0.3em; box-sizing: border-box; font-size: 1em;}
+button { margin-top: 1.2em; padding: 0.6em 1.4em; font-size: 1em; cursor: pointer;}
+.error { color: #b00;}
+.ok { color: #060;}
+.note { font-size: 0.9em; color: #555;}
+#form-area { display: none;}
+#result { white-space: pre-wrap; background: #f5f5f5; padding: 1em; margin-top: 1em;}
+</style>
+</head>
+<body>
+
+<h1>参加申し込み（デモ）</h1>
+
+<!-- 1) 合言葉の入口 -->
+<div id="gate-area">
+<p>合言葉を入力してください。</p>
+<label for="pass">合言葉</label>
+<input type="password" id="pass" autocomplete="off">
+<br>
+<button type="button" id="gate-btn">入る</button>
+<p id="gate-msg" class="error"></p>
+<p class="note">※デモ用の簡易チェックです。合言葉はこのページのソースに書かれているため、本当のセキュリティにはなりません。</p>
+</div>
+
+<!-- 2) 参加申し込みフォーム -->
+<div id="form-area">
+<form id="apply-form">
+<label for="name">名前</label>
+<input type="text" id="name" name="name" required>
+
+<label for="email">メールアドレス</label>
+<input type="email" id="email" name="email" required>
+
+<label for="address">住所</label>
+<input type="text" id="address" name="address">
+
+<label for="phone">電話番号</label>
+<input type="tel" id="phone" name="phone">
+
+<label for="notes">備考</label>
+<textarea id="notes" name="notes" rows="4"></textarea>
+
+<button type="submit">申し込む</button>
+</form>
+<p id="send-msg"></p>
+<div id="result"></div>
+<p class="note">送信した内容は Google スプレッドシートに 1 行ずつ追加されます。送信後はシート側で確認してください。</p>
+</div>
+
+<script>
+// ★ 受取先：Google Apps Script のウェブアプリ URL をここに貼る ★
+// まだ貼っていない間は、送信内容をこの画面に表示するだけのテスト動作になります。
+const SCRIPT_URL = "ここに Apps Script のウェブアプリ URL を貼る";
+const PASSWORD = "Web-test";
+
+document.getElementById("gate-btn").addEventListener("click", function () {
+const input = document.getElementById("pass").value;
+if (input === PASSWORD) {
+document.getElementById("gate-area").style.display = "none";
+document.getElementById("form-area").style.display = "block";
+} else {
+document.getElementById("gate-msg").textContent = "合言葉が違います。もう一度入力してください。";
+}
+});
+document.getElementById("pass").addEventListener("keydown", function (e) {
+if (e.key === "Enter") document.getElementById("gate-btn").click();
+});
+
+document.getElementById("apply-form").addEventListener("submit", function (e) {
+e.preventDefault();
+const form = e.target;
+const data = new FormData(form);
+const msg = document.getElementById("send-msg");
+const result = document.getElementById("result");
+
+// 受取先 URL が未設定なら、画面表示だけのテスト動作にする
+if (!SCRIPT_URL || SCRIPT_URL.indexOf("https://")!== 0) {
+msg.textContent = "受取先 URL が未設定のため、シートには送られていません。";
+msg.className = "";
+result.textContent =
+"名前：" + data.get("name") + "\n" +
+"メールアドレス：" + data.get("email") + "\n" +
+"住所：" + data.get("address") + "\n" +
+"電話番号：" + data.get("phone") + "\n" +
+"備考：" + data.get("notes");
+return;
+}
+
+fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(data)})
+.then(function () {
+msg.textContent = "送信しました。スプレッドシートを確認してください。";
+msg.className = "ok";
+result.textContent = "";
+form.reset();
+})
+.catch(function () {
+msg.textContent = "送信できませんでした。受取先 URL を確認してください。";
+msg.className = "error";
+});
+});
+</script>
+
+</body>
+</html>
