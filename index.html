@@ -662,7 +662,7 @@
       .main-page.form-mode .main-head,
       .main-page.form-mode .toc,
       .main-page.form-mode .section:not(#sec-form),
-      .main-page.form-mode .to-entrance { display: none; }
+      .main-page.form-mode .to-top { display: none; }
       .main-page.form-mode #sec-form { margin-top: clamp(30px, 5vw, 46px); }
 
       /* ---------- News ---------- */
@@ -807,7 +807,7 @@
         overflow-wrap: anywhere;
       }
       .line-url a { color: var(--indigo-deep); text-underline-offset: 4px; }
-      .to-entrance { max-width: 800px; margin: 34px auto 0; text-align: center; }
+      .to-top { max-width: 800px; margin: 34px auto 0; text-align: center; }
 
       footer {
         max-width: 800px;
@@ -1284,8 +1284,8 @@
           </table>
         </section>
 
-        <div class="to-entrance">
-          <button type="button" class="back" id="back">入口に戻る</button>
+        <div class="to-top">
+          <button type="button" class="back" id="to-top">先頭に戻る</button>
         </div>
       </article>
 
@@ -1322,7 +1322,7 @@
         var entrance = document.getElementById("entrance");
         var mainPage = document.getElementById("main-page");
         var mainHead = document.getElementById("main-head");
-        var back = document.getElementById("back");
+        var toTop = document.getElementById("to-top");
         var failures = 0;
 
         function showError(text) {
@@ -1390,22 +1390,11 @@
             });
         });
 
-        back.addEventListener("click", function () {
-          mainPage.classList.remove("show");
-          mainPage.classList.remove("form-mode");
-          document.getElementById("form-intro").hidden = false;
-          document.getElementById("form-view").hidden = true;
-          document.getElementById("confirm-view").hidden = true;
-          document.getElementById("done-view").hidden = true;
-          document.getElementById("deleted-view").hidden = true;
-          entrance.style.display = "";
-          input.value = "";
-          input.type = "password";
-          toggle.textContent = "表示";
-          toggle.setAttribute("aria-pressed", "false");
-          clearError();
-          input.focus();
-          input.scrollIntoView({ behavior: "auto", block: "center" });
+        // Once inside, there is no need to go back to the entrance:
+        // this button returns to the top of the main page instead.
+        toTop.addEventListener("click", function () {
+          mainHead.focus({ preventScroll: true });
+          mainHead.scrollIntoView({ behavior: "auto", block: "start" });
         });
 
         /* ---------- Registration form: input -> confirm -> done ---------- */
@@ -1448,13 +1437,31 @@
         document.getElementById("done-back-main").addEventListener("click", backToMainPage);
         document.getElementById("deleted-back-main").addEventListener("click", backToMainPage);
         var fields = [
-          { id: "reg-name", label: "名前", required: true },
-          { id: "reg-faculty", label: "学部・学科", required: true },
-          { id: "reg-email", label: "メールアドレス", required: true, email: true },
-          { id: "reg-address", label: "住所", required: false },
-          { id: "reg-phone", label: "電話番号", required: false },
-          { id: "reg-notes", label: "備考", required: false }
+          { id: "reg-name", name: "name", label: "名前", required: true },
+          { id: "reg-faculty", name: "faculty", label: "学部・学科", required: true },
+          { id: "reg-email", name: "email", label: "メールアドレス", required: true, email: true },
+          { id: "reg-address", name: "address", label: "住所", required: false },
+          { id: "reg-phone", name: "phone", label: "電話番号", required: false },
+          { id: "reg-notes", name: "notes", label: "備考", required: false }
         ];
+
+        // Convert a phone number for the spreadsheet: strip hyphens,
+        // spaces and parentheses, and prefix an apostrophe so the sheet
+        // stores it as text and the leading zero is kept.
+        //   "090-1835-8462" -> "'09018358462"
+        //   "09018358462"   -> "'09018358462"
+        // Full-width digits (０９０…) are converted to half-width first.
+        function phoneForSheet(value) {
+          var v = (value || "").trim();
+          if (!v) return "";
+          var half = v.replace(/[０-９]/g, function (ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+          });
+          var digits = half.replace(/[^0-9]/g, "");
+          if (!digits) return v;
+          var plus = /^[+＋]/.test(half) ? "+" : "";
+          return "'" + plus + digits;
+        }
 
         function fieldEl(f) { return document.getElementById(f.id); }
 
@@ -1546,21 +1553,26 @@
           scrollToFormTop();
         });
 
-        // 決定: send the entered contents to the registration receiver
-        // (Google Apps Script -> spreadsheet), then show the done view.
-        var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJDLtxooa1dw4xlikcTWbWoBa5gea73HUrT01P-LbrZQZ4MtH3-n6HdNRt8It8PtybJg/exec";
-        var decideBtn = document.getElementById("confirm-decide");
-        decideBtn.addEventListener("click", function () {
+        // 決定: register the entered contents.
+        document.getElementById("confirm-decide").addEventListener("click", function () {
+          // Build the values to register. The phone number is converted
+          // with phoneForSheet() so it reaches the spreadsheet as text
+          // (e.g. "'09018358462") and its leading zero is not dropped.
+          var payload = {};
+          fields.forEach(function (f) {
+            payload[f.name] = fieldEl(f).value.trim();
+          });
+          payload.phone = phoneForSheet(payload.phone);
+
+          // Post `payload` as-is to the registration receiver
+          // (Google Apps Script -> spreadsheet); do not strip the
+          // leading apostrophe from payload.phone.
+          var decideBtn = document.getElementById("confirm-decide");
           var data = new URLSearchParams();
-          data.append("name", document.getElementById("reg-name").value.trim());
-          data.append("faculty", document.getElementById("reg-faculty").value.trim());
-          data.append("email", document.getElementById("reg-email").value.trim());
-          data.append("address", document.getElementById("reg-address").value.trim());
-          data.append("phone", document.getElementById("reg-phone").value.trim());
-          data.append("notes", document.getElementById("reg-notes").value.trim());
+          Object.keys(payload).forEach(function (k) { data.append(k, payload[k]); });
           decideBtn.disabled = true;
           decideBtn.textContent = "送信中…";
-          fetch(SCRIPT_URL, { method: "POST", body: data })
+          fetch("https://script.google.com/macros/s/AKfycbzJDLtxooa1dw4xlikcTWbWoBa5gea73HUrT01P-LbrZQZ4MtH3-n6HdNRt8It8PtybJg/exec", { method: "POST", body: data })
             .then(function (res) { return res.text(); })
             .then(function (text) {
               if (text.toLowerCase().indexOf("ok") === -1) { throw new Error(text); }
