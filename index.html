@@ -1126,12 +1126,13 @@
             <form id="reg-form" novalidate>
               <div class="reg-field">
                 <label for="reg-name">名前<span class="req">必須</span></label>
+                <p class="hint">名字と名前の間には、全角スペースが自動で入ります。確認画面でご確認ください。</p>
                 <input id="reg-name" name="name" type="text" placeholder="例）大森　勝好"
                   autocomplete="name" />
               </div>
               <div class="reg-field">
                 <label for="reg-faculty">学部・学科<span class="req">必須</span></label>
-                <p class="hint">在学当時の学部と学科をお書きください。</p>
+                <p class="hint">在学当時の学部と学科をお書きください。学部と学科の間には、全角スペースが自動で入ります。</p>
                 <input id="reg-faculty" name="faculty" type="text" placeholder="例）工学部　電子工学科" />
               </div>
               <div class="reg-field">
@@ -1463,6 +1464,87 @@
           return "'" + plus + digits;
         }
 
+        // Common Japanese surnames, used to guess where the family name
+        // ends and the given name begins when no space was typed.
+        // The longest matching prefix wins, so 森田 beats 森 and
+        // 佐々木 / 長谷川 are recognised as three-character surnames.
+        var COMMON_SURNAMES = {};
+        (
+          "林 森 原 島 岡 堀 辻 堤 泉 柳 楠 梶 岸 " +
+          "佐藤 鈴木 高橋 田中 伊藤 渡辺 渡邊 山本 中村 小林 加藤 吉田 山田 山口 松本 井上 木村 " +
+          "斎藤 斉藤 齋藤 齊藤 清水 山崎 池田 橋本 阿部 石川 山下 中島 石井 小川 前田 岡田 藤田 " +
+          "後藤 近藤 村上 遠藤 青木 藤井 西村 福田 太田 大田 三浦 藤原 岡本 松田 中川 中野 原田 " +
+          "小野 田村 竹内 金子 和田 中山 石田 上田 森田 内田 柴田 酒井 宮崎 横山 高木 安藤 島田 " +
+          "工藤 大野 宮本 小島 谷口 今井 河野 藤本 村田 武田 上野 杉山 増田 小山 大塚 千葉 菅原 " +
+          "久保 木下 野口 松井 菊地 菊池 野村 新井 渡部 佐野 大西 古川 浜田 濱田 市川 小松 高田 " +
+          "吉川 水野 山内 西田 平野 岡崎 広瀬 廣瀬 安田 安井 安達 安部 平田 平井 平山 野田 野中 " +
+          "福井 福島 吉村 吉岡 宮田 宮下 谷本 今村 河合 武内 上原 杉本 増井 菅野 新田 古田 浜口 " +
+          "市村 水谷 西山 西川 西野 西岡 西本 北原 北村 北川 北山 北野 東山 東野 南田 上山 上村 " +
+          "上島 下山 下村 下田 内山 内村 内海 内野 外山 遠山 浅野 浅田 浅井 浅川 深田 深沢 深谷 " +
+          "池上 池内 池谷 沼田 沢田 沢村 澤田 浜野 浜崎 浦田 浦野 沖田 坂田 坂本 坂井 坂口 阪本 " +
+          "塚田 塚本 橋口 樋口 樋田 溝口 丸山 依田 飯島 飯田 飯塚 飯野 望月 塩沢 塩田 降旗 百瀬 " +
+          "有賀 大森 大谷 大山 大島 大橋 大石 大竹 大平 大村 大場 大畑 大川 大江 大浦 大原 大宮 " +
+          "大和 大沢 大澤 大崎 大城 小西 小池 小泉 小田 小沢 小澤 小倉 小畑 小原 小宮 小森 小柳 " +
+          "小坂 小関 小出 小俣 小室 小暮 小嶋 中西 中田 中原 中尾 中井 中谷 中本 中沢 中澤 中嶋 " +
+          "中根 高山 高野 高井 高島 高瀬 高宮 高松 高尾 高岡 山中 山村 山岸 山根 山岡 山城 山川 " +
+          "山地 山名 山脇 山路 川口 川上 川村 川島 川崎 川田 川原 川本 川端 川合 川野 田口 田辺 " +
+          "田畑 田島 田代 田原 田上 村山 村松 村井 村岡 村瀬 松尾 松岡 松山 松村 松浦 松永 松原 " +
+          "松下 松崎 松島 藤岡 藤沢 藤村 藤野 石橋 石原 石山 石塚 井口 井田 井出 木内 木原 林田 " +
+          "林本 森本 森山 森下 森川 森岡 原口 原山 島村 島本 島岡 岡村 岡野 岡島 岡山 堀内 堀田 " +
+          "堀口 堀江 堀川 辻本 辻村 辻田 堤田 泉田 泉谷 柳田 柳沢 楠本 楠田 梶原 梶田 岸本 岸田 " +
+          "佐々木 長谷川 五十嵐 小笠原 大久保 久保田 宇佐美 小野寺 長谷部 日下部 勅使河原"
+        ).split(" ").forEach(function (s) { COMMON_SURNAMES[s] = true; });
+
+        // Put one full-width space between family name and given name.
+        //   "大森勝好"   -> "大森　勝好"  (surname found in the list above)
+        //   "森勝好"     -> "森　勝好"
+        //   "佐々木太郎" -> "佐々木　太郎"
+        //   "大森 勝好" / "大森　 勝好" -> "大森　勝好" (typed boundary kept)
+        // Without a list match, fall back to the usual lengths
+        // (2 chars: 1+1, 3: 2+1, 4: 2+2, 5: 2+3, 6: 3+3).
+        // This is a best guess: the confirm screen shows the result, and
+        // typing the space oneself in the 修正 step always overrides it.
+        function normalizeName(value) {
+          var v = (value || "").trim();
+          if (!v) return "";
+          if (/[\s　]/.test(v)) {
+            var parts = v.split(/[\s　]+/).filter(function (p) { return p; });
+            // Roman-letter names keep a half-width space.
+            return parts.join(/[A-Za-z]/.test(v) ? " " : "　");
+          }
+          // Only guess the boundary for kanji names; kana or romaji
+          // names are left exactly as typed.
+          if (!/^[一-鿿々ヶヵ]+$/.test(v)) return v;
+          // A lone surname (nothing after it) is left as it is.
+          if (COMMON_SURNAMES[v]) return v;
+          var chars = v.split("");
+          var n;
+          for (n = Math.min(4, chars.length - 1); n >= 1; n--) {
+            var surname = chars.slice(0, n).join("");
+            if (COMMON_SURNAMES[surname]) {
+              return surname + "　" + chars.slice(n).join("");
+            }
+          }
+          var splitAt = { 2: 1, 3: 2, 4: 2, 5: 2, 6: 3 }[chars.length];
+          if (!splitAt) return v;
+          return chars.slice(0, splitAt).join("") + "　" + chars.slice(splitAt).join("");
+        }
+
+        // Put one full-width space after 〇〇部, before the department.
+        //   "工学部　電子工学科" -> "工学部　電子工学科" (unchanged)
+        //   "経済学部経済学科"   -> "経済学部　経済学科" (space inserted)
+        //   "工学部 電子工学科"  -> "工学部　電子工学科"
+        function normalizeFaculty(value) {
+          var v = (value || "").trim();
+          if (!v) return "";
+          var m = v.match(/^(.+?部)[\s　・／/]*(.+)$/);
+          if (!m) return v;
+          var faculty = m[1].replace(/[\s　]+/g, "");
+          var department = m[2].replace(/[\s　]+/g, "");
+          if (!department) return faculty;
+          return faculty + "　" + department;
+        }
+
         function fieldEl(f) { return document.getElementById(f.id); }
 
         fields.forEach(function (f) {
@@ -1473,8 +1555,24 @@
           });
         });
 
+        // Tidy the name and faculty as soon as the field is left, so
+        // the full-width space is visible before pressing 確認.
+        document.getElementById("reg-name").addEventListener("blur", function () {
+          this.value = normalizeName(this.value);
+        });
+        document.getElementById("reg-faculty").addEventListener("blur", function () {
+          this.value = normalizeFaculty(this.value);
+        });
+
         regForm.addEventListener("submit", function (event) {
           event.preventDefault();
+          // Normalise again here (in case 確認 is pressed without the
+          // field ever losing focus) so the confirm screen and the
+          // registered values both carry the full-width space.
+          var nameEl = document.getElementById("reg-name");
+          var facultyEl = document.getElementById("reg-faculty");
+          nameEl.value = normalizeName(nameEl.value);
+          facultyEl.value = normalizeFaculty(facultyEl.value);
           var problems = [];
           var firstBad = null;
 
