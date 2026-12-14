@@ -835,12 +835,125 @@
       /* Form as its own page: hide the rest of the main page */
       .main-page.form-mode .main-head,
       .main-page.form-mode .toc,
+      .main-page.form-mode .board-entry,
       .main-page.form-mode .section:not(#sec-form),
       .main-page.form-mode .illustration-pair,
       .main-page.form-mode .pair-hint,
       .main-page.form-mode .illustration.closing,
       .main-page.form-mode .to-top { display: none; }
       .main-page.form-mode #sec-form { margin-top: clamp(30px, 5vw, 46px); }
+
+      /* ---------- Bulletin board ---------- */
+      .board-entry {
+        max-width: 800px;
+        margin: 30px auto 0;
+        background: var(--letter-bg);
+        border: 1px solid var(--letter-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: clamp(28px, 5.5vw, 44px) clamp(22px, 6vw, 52px);
+        text-align: center;
+      }
+      .board-entry h3 {
+        margin: 0 0 12px;
+        font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+        font-weight: 600;
+        font-size: clamp(26px, 5.3vw, 32px);
+        letter-spacing: 0.06em;
+        line-height: 1.5;
+        color: var(--indigo-deep);
+      }
+      .board-entry p {
+        margin: 0 auto 24px;
+        max-width: 32em;
+        color: var(--ink-soft);
+        font-size: 19.5px;
+        text-wrap: balance;
+      }
+      .board-entry .submit { width: 100%; min-height: 72px; font-size: 23px; }
+      .board-entry .submit small {
+        display: block;
+        margin-top: 2px;
+        font-size: 17px;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        text-indent: 0;
+      }
+      /* Board as its own page: hide the rest of the main page */
+      .main-page.board-mode .main-head,
+      .main-page.board-mode .toc,
+      .main-page.board-mode .board-entry,
+      .main-page.board-mode .section:not(#sec-board),
+      .main-page.board-mode .illustration-pair,
+      .main-page.board-mode .pair-hint,
+      .main-page.board-mode .illustration.closing,
+      .main-page.board-mode .to-top { display: none; }
+      .main-page.board-mode #sec-board { margin-top: clamp(30px, 5vw, 46px); }
+      .board-back-row { margin: 0 0 26px; }
+      .board-back-row .back { width: 100%; min-height: 60px; font-size: 20px; font-weight: 700; }
+      .board-actions { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+      .board-actions .submit { width: 100%; }
+      .board-actions .back { width: 100%; min-height: 60px; }
+      .reg-field textarea[aria-invalid="true"] {
+        border-color: var(--error);
+        box-shadow: 0 0 0 3px var(--error-bg);
+      }
+      #board-message { width: 100%; margin-bottom: 18px; }
+      .message.ok { color: var(--ok); background: var(--ok-bg); }
+      .board-list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 36px 0 6px;
+      }
+      .board-list-head h4 { margin: 0; }
+      .board-reload {
+        padding: 8px 22px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--indigo-deep);
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+      }
+      .board-reload:hover { border-color: var(--indigo); }
+      .board-status {
+        margin: 0;
+        padding: 22px 6px;
+        color: var(--ink-soft);
+        font-size: 19.5px;
+        text-align: center;
+        line-height: 1.8;
+      }
+      .board-posts { list-style: none; margin: 0; padding: 0; }
+      .board-posts li {
+        padding: 20px 4px 18px;
+        border-top: 1px solid var(--line);
+      }
+      .board-posts li:last-child { border-bottom: 1px solid var(--line); }
+      .board-post-head {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        margin-bottom: 6px;
+        line-height: 1.6;
+      }
+      .board-post-name {
+        font-weight: 700;
+        font-size: 20.5px;
+        color: var(--indigo-deep);
+        overflow-wrap: anywhere;
+      }
+      .board-post-date { font-size: 16.5px; color: var(--ink-faint); }
+      .board-post-comment {
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.85;
+      }
 
       /* ---------- News ---------- */
       .news-list { list-style: none; margin: 0; padding: 0; }
@@ -1110,7 +1223,7 @@
           <p>
             お入りいただき、ありがとうございます。
             再会の計画や候補地、LINEグループのご案内はこのページに、
-            連絡先の登録フォームは別のページにまとめています。
+            掲示板と連絡先の登録フォームは別のページにまとめています。
           </p>
         </div>
 
@@ -1126,6 +1239,57 @@
             <li><a href="#sec-contact"><span class="num">7</span>大森への連絡先</a></li>
           </ol>
         </nav>
+
+        <section class="board-entry" id="board-entry" aria-label="掲示板への入口">
+          <h3>掲示板</h3>
+          <p>
+            身内だけの会話の場です。LINEを使っていない方も、
+            ここで近況やご意見を書き込めます。どうぞお気軽にご参加ください。
+          </p>
+          <button type="button" class="submit" id="go-board">
+            掲示板に入る
+            <small>ボタンを押すと、掲示板のページが開きます</small>
+          </button>
+        </section>
+
+        <section class="section" id="sec-board" aria-label="掲示板" hidden>
+          <h3>掲示板</h3>
+          <div class="board-back-row">
+            <button type="button" class="back" id="board-back-main-top">本編に戻る</button>
+          </div>
+          <p>
+            ここは身内だけの会話の場です。書き込んだ内容は、参加者の皆さんに公開されます。
+            書き込みを削除したい場合は、大森へご依頼ください。
+          </p>
+
+          <form id="board-form" novalidate>
+            <div class="reg-field">
+              <label for="board-name">名前<span class="req">必須</span></label>
+              <input id="board-name" name="name" type="text" placeholder="例）大森　勝好"
+                autocomplete="name" maxlength="50" />
+            </div>
+            <div class="reg-field">
+              <label for="board-comment">コメント<span class="req">必須</span></label>
+              <textarea id="board-comment" name="comment" placeholder="近況やご意見など、自由にお書きください"
+                maxlength="2000"></textarea>
+            </div>
+            <p class="message" id="board-message" role="alert"></p>
+            <div class="board-actions">
+              <button type="submit" class="submit" id="board-submit">投稿する</button>
+            </div>
+          </form>
+
+          <div class="board-list-head">
+            <h4>皆さんの投稿</h4>
+            <button type="button" class="board-reload" id="board-reload">最新の投稿を見る</button>
+          </div>
+          <p class="board-status" id="board-status">投稿を読み込んでいます…</p>
+          <ol class="board-posts" id="board-posts"></ol>
+
+          <div class="board-actions" style="margin-top: 30px">
+            <button type="button" class="back" id="board-back-main">本編に戻る</button>
+          </div>
+        </section>
 
         <section class="section" id="sec-greeting" aria-label="ごあいさつ・趣旨">
           <h3><span class="num">1</span>ごあいさつ・趣旨</h3>
@@ -2037,6 +2201,193 @@
           } else {
             fallback();
           }
+        });
+
+        /* ---------- Bulletin board ---------- */
+        // Posts live in the Google spreadsheet 「掲示板」 (in the Drive
+        // folder 「青春の信大」) and are read / written through its
+        // Apps Script web app. Replace the placeholder below with the
+        // deployed script URL; until then the board shows a gentle
+        // "could not load" note instead of breaking.
+        const BOARD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJDLtxooa1dw4xlikcTWbWoBa5gea73HUrT01P-LbrZQZ4MtH3-n6HdNRt8It8PtybJg/exec";
+        var BOARD_NAME_KEY = "saikai-board-name";
+        var boardEntry = document.getElementById("board-entry");
+        var boardSection = document.getElementById("sec-board");
+        var boardForm = document.getElementById("board-form");
+        var boardName = document.getElementById("board-name");
+        var boardComment = document.getElementById("board-comment");
+        var boardSubmit = document.getElementById("board-submit");
+        var boardMessage = document.getElementById("board-message");
+        var boardStatus = document.getElementById("board-status");
+        var boardPosts = document.getElementById("board-posts");
+
+        function boardUrlReady() {
+          return BOARD_SCRIPT_URL && BOARD_SCRIPT_URL.indexOf("__") !== 0;
+        }
+
+        function showBoardMessage(text, kind) {
+          boardMessage.textContent = text;
+          boardMessage.className = "message show " + kind;
+        }
+
+        function clearBoardMessage() {
+          boardMessage.textContent = "";
+          boardMessage.className = "message";
+        }
+
+        function rememberBoardName(name) {
+          try { localStorage.setItem(BOARD_NAME_KEY, name); } catch (e) { /* private mode etc. */ }
+        }
+
+        function recallBoardName() {
+          try { return localStorage.getItem(BOARD_NAME_KEY) || ""; } catch (e) { return ""; }
+        }
+
+        function formatBoardDate(value) {
+          if (!value) return "";
+          var d = new Date(value);
+          if (isNaN(d.getTime())) return String(value);
+          function pad(n) { return ("0" + n).slice(-2); }
+          return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+            pad(d.getHours()) + ":" + pad(d.getMinutes());
+        }
+
+        function renderBoardPosts(posts) {
+          boardPosts.textContent = "";
+          if (!posts.length) {
+            boardStatus.textContent = "まだ投稿はありません。最初の投稿をどうぞ。";
+            boardStatus.hidden = false;
+            return;
+          }
+          boardStatus.hidden = true;
+          posts.forEach(function (post) {
+            var li = document.createElement("li");
+            var head = document.createElement("div");
+            head.className = "board-post-head";
+            var nameEl = document.createElement("span");
+            nameEl.className = "board-post-name";
+            nameEl.textContent = post && post.name ? String(post.name) : "（名前なし）";
+            var dateEl = document.createElement("time");
+            dateEl.className = "board-post-date";
+            dateEl.textContent = formatBoardDate(post && post.date);
+            head.appendChild(nameEl);
+            if (dateEl.textContent) head.appendChild(dateEl);
+            var commentEl = document.createElement("p");
+            commentEl.className = "board-post-comment";
+            commentEl.textContent = post && post.comment ? String(post.comment) : "";
+            li.appendChild(head);
+            li.appendChild(commentEl);
+            boardPosts.appendChild(li);
+          });
+        }
+
+        function loadBoardPosts() {
+          boardStatus.textContent = "投稿を読み込んでいます…";
+          boardStatus.hidden = false;
+          if (!boardUrlReady()) {
+            boardPosts.textContent = "";
+            boardStatus.textContent = "投稿を読み込めませんでした。しばらくしてから、もう1度お試しください。";
+            return Promise.resolve();
+          }
+          return fetch(BOARD_SCRIPT_URL + "?type=board")
+            .then(function (res) {
+              if (!res.ok) throw new Error("load failed");
+              return res.json();
+            })
+            .then(function (data) {
+              if (!Array.isArray(data)) throw new Error("load failed");
+              renderBoardPosts(data);
+            })
+            .catch(function () {
+              boardPosts.textContent = "";
+              boardStatus.textContent = "投稿を読み込めませんでした。しばらくしてから、もう1度お試しください。";
+              boardStatus.hidden = false;
+            });
+        }
+
+        function openBoardPage() {
+          if (!boardName.value.trim()) boardName.value = recallBoardName();
+          clearBoardMessage();
+          mainPage.classList.add("board-mode");
+          boardSection.hidden = false;
+          boardSection.scrollIntoView({ behavior: "auto", block: "start" });
+          loadBoardPosts();
+        }
+
+        function closeBoardPage() {
+          mainPage.classList.remove("board-mode");
+          boardSection.hidden = true;
+          boardEntry.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+
+        document.getElementById("go-board").addEventListener("click", openBoardPage);
+        document.getElementById("board-back-main-top").addEventListener("click", closeBoardPage);
+        document.getElementById("board-back-main").addEventListener("click", closeBoardPage);
+        document.getElementById("board-reload").addEventListener("click", loadBoardPosts);
+
+        [boardName, boardComment].forEach(function (el) {
+          el.addEventListener("input", function () {
+            el.removeAttribute("aria-invalid");
+            if (boardMessage.classList.contains("error")) clearBoardMessage();
+          });
+        });
+
+        boardForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var name = boardName.value.trim();
+          var comment = boardComment.value.trim();
+          var problems = [];
+          var firstBad = null;
+          if (!name) {
+            problems.push("名前を入力してください。");
+            boardName.setAttribute("aria-invalid", "true");
+            firstBad = boardName;
+          } else {
+            boardName.removeAttribute("aria-invalid");
+          }
+          if (!comment) {
+            problems.push("コメントを入力してください。");
+            boardComment.setAttribute("aria-invalid", "true");
+            if (!firstBad) firstBad = boardComment;
+          } else {
+            boardComment.removeAttribute("aria-invalid");
+          }
+          if (problems.length) {
+            showBoardMessage(problems.join(" "), "error");
+            if (firstBad) {
+              firstBad.focus();
+              firstBad.scrollIntoView({ behavior: "auto", block: "center" });
+            }
+            return;
+          }
+
+          rememberBoardName(name);
+          if (!boardUrlReady()) {
+            showBoardMessage("投稿できませんでした。しばらくしてから、もう1度お試しください。", "error");
+            return;
+          }
+
+          boardSubmit.disabled = true;
+          boardSubmit.textContent = "投稿しています…";
+          clearBoardMessage();
+          fetch(BOARD_SCRIPT_URL, {
+            method: "POST",
+            body: new URLSearchParams({ type: "board", name: name, comment: comment })
+          })
+            .then(function (res) { return res.text(); })
+            .then(function (text) {
+              if (text.toLowerCase().indexOf("ok") === -1) throw new Error("post failed");
+              boardComment.value = "";
+              showBoardMessage("投稿しました。ありがとうございます。", "ok");
+              return loadBoardPosts();
+            })
+            .catch(function () {
+              showBoardMessage("投稿できませんでした。しばらくしてから、もう1度お試しください。", "error");
+            })
+            .then(function () {
+              boardSubmit.disabled = false;
+              boardSubmit.textContent = "投稿する";
+            });
         });
 
         /* ---------- Enlarge a people illustration on tap ---------- */
